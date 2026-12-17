@@ -1,0 +1,25 @@
+<ol class="jobs" aria-label="Requests across drafts">
+  {% for job in jobs %}
+  <li data-request-id="{{ job.id }}" data-status="{{ job.status }}">
+    <strong>#{{ job.id }}</strong>
+    <span class="state">{{ job.status | capitalize }}</span>
+    <span>{% if job.predecessor_id %}After #{{ job.predecessor_id }}{% else %}From original{% endif %}</span>
+    <span>Note{{ 's' if job.note_ids | length != 1 }} #{{ job.note_ids | join(', #') }}</span>
+    <div class="outcome">
+      {% if job.status in ['running', 'queued'] %}
+      <button data-action="cancel">Cancel</button>
+      {% elif job.status == 'canceling' %}
+      Waiting for worker to stop
+      {% elif job.result_draft_id %}
+      <a href="/cuts/{{ job.result_draft_id }}">View draft ↗</a>
+      {% elif job.error and job.error.code == 'failed_dependency' %}
+      Blocked by #{{ job.error.failed_request_id }}
+      {% elif job.error %}
+      Worker failed <button data-action="retry">Retry chain</button>
+      {% endif %}
+    </div>
+  </li>
+  {% else %}
+  <li class="empty">No revisions yet for this video.</li>
+  {% endfor %}
+</ol>

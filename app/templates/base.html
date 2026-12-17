@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Cuts{% endblock %} · Off Script</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/htmx.min.js"></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="mast"><a href="/" class="brand">Off Script</a>{% block nav %}{% endblock %}</header>
+  <main>{% block content %}{% endblock %}</main>
+</body>
+</html>

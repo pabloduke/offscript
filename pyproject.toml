@@ -12,7 +12,10 @@ dependencies = [
 [dependency-groups]
 dev = [
     "httpx2>=2.18.1",
+    "imageio-ffmpeg>=0.8.2",
     "mypy>=1.15,<2",
+    "pillow==13.0.0",
+    "playwright>=1.66.0",
     "pytest>=9.2.0",
     "ruff>=0.11,<1",
 ]
@@ -22,4 +25,5 @@ extend-select = ["I"]
 
 [tool.mypy]
 strict = true
-files = ["app", "dev"]
+explicit_package_bases = true
+files = ["app", "dev", "tools/dev_media", "tests/cuts", "tests/dev_media", "tests/player", "tests/review"]

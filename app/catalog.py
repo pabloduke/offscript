@@ -24,7 +24,7 @@ def find_cut(db: DB, cut_id: int) -> DictRow:
 
 
 class Catalog:
-    def __init__(self, notes: Notes | None, media: MediaStore | None) -> None:
+    def __init__(self, notes: Notes, media: MediaStore) -> None:
         self.notes = notes
         self.media = media
 
@@ -39,7 +39,7 @@ class Catalog:
     def asset(self, cut_id: int) -> Media:
         with connect() as db:
             version = find_cut(db, cut_id)["media_version"]
-        asset = self.media.resolve(version) if self.media else None
+        asset = self.media.resolve(version)
         if asset is None or not asset.path.is_file():
             raise Problem(404, "Media not found")
         return asset
@@ -47,12 +47,8 @@ class Catalog:
     def create_note(self, cut_id: int, note: NewNote) -> Note:
         if note.at_frame >= self.cut(cut_id).total_frames:
             raise Problem(422, "Frame outside the cut")
-        if self.notes is None:
-            raise Problem(501, "Notes adapter not configured")
         return self.notes.create(cut_id, note)
 
     def list_notes(self, cut_id: int, status: NoteStatus | None) -> list[Note]:
         self.cut(cut_id)
-        if self.notes is None:
-            raise Problem(501, "Notes adapter not configured")
         return self.notes.list_for_cut(cut_id, status)

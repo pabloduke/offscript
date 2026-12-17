@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 from psycopg import sql
 
-from dev.fixtures import app
+from app.main import app
 
 
 @pytest.fixture(autouse=True)

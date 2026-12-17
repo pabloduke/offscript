@@ -34,7 +34,7 @@ page() {
 dev up -d --wait db
 dev run --rm --no-deps flyway -target=1 migrate
 sql "INSERT INTO cuts (title) VALUES ('After the Rain'), ('Night Train')"
-dev up -d --build
+dev up -d --build app
 html=$(page)
 [[ "$html" == *"After the Rain"* && "$html" == *"Night Train"* ]]
 [[ "$html" == *'/static/htmx.min.js'* ]]
@@ -47,7 +47,7 @@ before=$(sql "$history")
 url="http://$(dev port app 8000)/api/v1/cuts/1"
 curl -fsS "$url" | grep -q 'After the Rain'
 curl -fsS "$url/notes" | grep -Fxq '[]'
-echo "PASS: V1 upgrade, metadata, development adapter and local HTMX"
+echo "PASS: V1 upgrade, metadata, notes API and local HTMX"
 
 add_note() {
     curl -fsS "$url/notes" -H "Content-Type: application/json" \
@@ -60,7 +60,7 @@ add_note "Original"
 receipt=$(submit)
 sql "UPDATE cuts SET title = 'Edited & saved' WHERE title = 'Night Train'"
 dev down
-dev up -d
+dev up -d app
 html=$(page)
 [[ "$html" == *"Edited &amp; saved"* && "$html" != *"Night Train"* ]]
 [[ $(sql 'SELECT count(*) FROM cuts') == 2 ]]
@@ -76,7 +76,7 @@ add_note "After restart"
 echo "PASS: replay after recreation returns the original receipt and leaves the new note unassigned"
 
 dev down -v
-dev up -d
+dev up -d app
 html=$(page)
 [[ "$html" == *"After the Rain"* && "$html" == *"Night Train"* ]]
 [[ $(sql 'SELECT count(*) FROM cuts') == 2 ]]

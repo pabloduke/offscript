@@ -7,22 +7,22 @@ from fastapi.testclient import TestClient
 
 from app.catalog import connect
 from app.contracts import NewNote
+from app.cuts import PostgresNotes
 from app.dispatch import PostgresDispatch
 from app.revision_api import create_router
 from app.revisions import Revisions
-from dev.fixtures import FixtureNotes
 from dev.worker import scheduler
 
 
 def submit(cut, text):
-    FixtureNotes().create(cut, NewNote(at_frame=9, body=text))
+    PostgresNotes().create(cut, NewNote(at_frame=9, body=text))
     return Revisions().submit(cut, text).id
 
 
 def test_exported_router():
     app = FastAPI()
     app.include_router(create_router(Revisions()))
-    FixtureNotes().create(1, NewNote(at_frame=1, body="A"))
+    PostgresNotes().create(1, NewNote(at_frame=1, body="A"))
     with TestClient(app) as api:
         url = "/api/v1/cuts/1/revision-requests"
         result = api.post(url, headers={"Idempotency-Key": "one"})

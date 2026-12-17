@@ -1,25 +1,12 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Header, Path, Query
+from fastapi import APIRouter, Header, Query
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, BeforeValidator, ConfigDict
+from pydantic import BaseModel, ConfigDict
 
 from app.catalog import Catalog
 from app.contracts import Cut, NewNote, Note, NoteStatus
-
-
-def integer_path(value: str) -> str:
-    # Pydantic's default integer coercion also accepts strings like "1.0".
-    if not value.isascii() or not value.isdecimal():
-        raise ValueError("Expected a decimal integer ID")
-    return value
-
-
-Id = Annotated[int, Path(gt=0, le=2**63 - 1), BeforeValidator(integer_path)]
-
-
-class Error(BaseModel):
-    detail: str
+from app.http_types import Error, Id
 
 
 class NoteFilter(BaseModel):
