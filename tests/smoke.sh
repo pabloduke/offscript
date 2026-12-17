@@ -30,6 +30,10 @@ page() {
     return 1
 }
 
+# Upgrade an existing V1 database and verify its original integer IDs survive.
+dev up -d --wait db
+dev run --rm --no-deps flyway -target=1 migrate
+sql "INSERT INTO cuts (title) VALUES ('After the Rain'), ('Night Train')"
 dev up -d --build
 html=$(page)
 [[ "$html" == *"After the Rain"* && "$html" == *"Night Train"* ]]
@@ -38,8 +42,22 @@ curl -fsS "http://$(dev port app 8000)/static/htmx.min.js" | cmp - app/static/ht
 history="SELECT * FROM flyway_schema_history ORDER BY installed_rank"
 before=$(sql "$history")
 [[ $(sql "SELECT count(*) FROM flyway_schema_history WHERE success AND version = '1'") == 1 ]]
-echo "PASS: initial samples and local HTMX"
+[[ $(sql "SELECT count(*) FROM flyway_schema_history WHERE success AND version = '2'") == 1 ]]
+[[ $(sql 'SELECT count(*) FROM cuts WHERE id IN (1,2) AND fps_num=30 AND fps_den=1 AND total_frames=2700') == 2 ]]
+url="http://$(dev port app 8000)/api/v1/cuts/1"
+curl -fsS "$url" | grep -q 'After the Rain'
+curl -fsS "$url/notes" | grep -Fxq '[]'
+echo "PASS: V1 upgrade, metadata, development adapter and local HTMX"
 
+add_note() {
+    curl -fsS "$url/notes" -H "Content-Type: application/json" \
+        -d "{\"at_frame\":100,\"body\":\"$1\"}" >/dev/null
+}
+submit() {
+    curl -fsS -X POST "$url/revision-requests" -H "Idempotency-Key: restart"
+}
+add_note "Original"
+receipt=$(submit)
 sql "UPDATE cuts SET title = 'Edited & saved' WHERE title = 'Night Train'"
 dev down
 dev up -d
@@ -48,6 +66,14 @@ html=$(page)
 [[ $(sql 'SELECT count(*) FROM cuts') == 2 ]]
 [[ $(sql "$history") == "$before" ]]
 echo "PASS: edited title, two rows and identical migration history after recreation"
+
+url="http://$(dev port app 8000)/api/v1/cuts/1"
+add_note "After restart"
+[[ $(submit) == "$receipt" ]]
+[[ $(sql 'SELECT count(*) FROM revision_jobs') == 1 ]]
+[[ $(sql 'SELECT body FROM revision_snapshots') == Original ]]
+[[ $(sql 'SELECT count(*) FROM notes') == 2 ]]
+echo "PASS: replay after recreation returns the original receipt and leaves the new note unassigned"
 
 dev down -v
 dev up -d

@@ -25,6 +25,9 @@ services:
     command: psql -h db -U offscript -d offscript -v ON_ERROR_STOP=1 -f /seed.sql
 
   app:
+    volumes:
+      - ./dev:/srv/dev:ro
+    command: [".venv/bin/uvicorn", "dev.fixtures:app", "--host", "0.0.0.0", "--port", "8000"]
     depends_on:
       seed:
         condition: service_completed_successfully
