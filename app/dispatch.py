@@ -1,6 +1,7 @@
 """Polling dispatch for a worker. No rendering or filesystem access here."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 
 from app.catalog import DB, connect
 from app.contracts import Draft, Snapshot, Work
@@ -19,8 +20,21 @@ def owns(db: DB, work: Work, *states: str) -> bool:
 
 
 class PostgresDispatch:
+    def __init__(self, session: DB | None = None) -> None:
+        self.session = session
+
+    @contextmanager
+    def transaction(self) -> Iterator[DB]:
+        # A worker with a session lock must never reconnect behind its back.
+        if self.session is None:
+            with connect() as db:
+                yield db
+        else:
+            with self.session.transaction():
+                yield self.session
+
     def claim(self) -> Work | None:
-        with connect() as db:
+        with self.transaction() as db:
             # Skip a busy video rather than blocking dispatch for unrelated videos.
             row = db.execute("""
                 SELECT r.id FROM revision_requests r
@@ -64,12 +78,12 @@ class PostgresDispatch:
 
     def stopping(self, work: Work) -> bool:
         # The durable canceling state is the stop signal. Stale attempts also stop.
-        with connect() as db:
+        with self.transaction() as db:
             return not owns(db, work, "running")
 
     def stopped(self, work: Work, discard: Callable[[int, int], None]) -> bool:
         """After stopping, discard only this attempt's private scratch output."""
-        with connect() as db:
+        with self.transaction() as db:
             lock_request(db, work.request_id)
             if not owns(db, work, "canceling"):
                 return False
@@ -78,7 +92,7 @@ class PostgresDispatch:
             return True
 
     def publish(self, work: Work, draft: Draft) -> bool:
-        with connect() as db:
+        with self.transaction() as db:
             chain = lock_request(db, work.request_id)
             if not owns(db, work, "running"):
                 return False
@@ -107,7 +121,7 @@ class PostgresDispatch:
             return True
 
     def fail(self, work: Work) -> bool:
-        with connect() as db:
+        with self.transaction() as db:
             chain = lock_request(db, work.request_id)
             if not owns(db, work, "running", "canceling"):
                 return False
