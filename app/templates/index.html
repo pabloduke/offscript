@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cuts · Off Script</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/htmx.min.js"></script>
+</head>
+<body>
+  <header>Off Script</header>
+  <main>
+    <div>
+      <h1>Cuts</h1>
+      <button hx-get="/" hx-select="#cuts" hx-target="#cuts" hx-swap="outerHTML">Refresh</button>
+    </div>
+    <ol id="cuts" aria-live="polite">
+      {% for cut in cuts %}
+      <li><span>#{{ cut.id }}</span>{{ cut.title }}</li>
+      {% else %}
+      <li>No cuts yet.</li>
+      {% endfor %}
+    </ol>
+  </main>
+</body>
+</html>

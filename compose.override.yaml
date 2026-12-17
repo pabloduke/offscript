@@ -1,0 +1,37 @@
+name: offscript-dev
+
+x-dev-password: &password offscript-dev
+
+services:
+  db:
+    environment:
+      POSTGRES_PASSWORD: *password
+    volumes:
+      - devdata:/var/lib/postgresql/data
+
+  flyway:
+    environment:
+      FLYWAY_PASSWORD: *password
+
+  seed:
+    image: postgres:17-alpine
+    depends_on:
+      flyway:
+        condition: service_completed_successfully
+    environment:
+      PGPASSWORD: *password
+    volumes:
+      - ./db/dev/seed.sql:/seed.sql:ro
+    command: psql -h db -U offscript -d offscript -v ON_ERROR_STOP=1 -f /seed.sql
+
+  app:
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    environment:
+      PGPASSWORD: *password
+    ports:
+      - "127.0.0.1:${OFFSCRIPT_PORT:-8000}:8000"
+
+volumes:
+  devdata:

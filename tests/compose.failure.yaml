@@ -1,0 +1,6 @@
+services:
+  flyway:
+    environment:
+      FLYWAY_LOCATIONS: filesystem:/migrations,filesystem:/broken
+    volumes:
+      - ./tests/broken:/broken:ro

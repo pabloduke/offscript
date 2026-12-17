@@ -1,0 +1,44 @@
+name: offscript
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: offscript
+      POSTGRES_DB: offscript
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "offscript", "-d", "offscript"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  flyway:
+    image: flyway/flyway:11
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      FLYWAY_LOCATIONS: filesystem:/migrations
+      FLYWAY_URL: jdbc:postgresql://db:5432/offscript
+      FLYWAY_USER: offscript
+      FLYWAY_PASSWORD: ${POSTGRES_PASSWORD:-}
+    volumes:
+      - ./db/migrations:/migrations:ro
+    command: migrate
+
+  app:
+    build: .
+    depends_on:
+      flyway:
+        condition: service_completed_successfully
+    environment:
+      PGHOST: db
+      PGDATABASE: offscript
+      PGUSER: offscript
+      PGPASSWORD: ${POSTGRES_PASSWORD:-}
+
+volumes:
+  pgdata:
