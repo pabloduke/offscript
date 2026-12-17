@@ -1,0 +1,24 @@
+<os-player class="os-player" data-player data-cut-id="{{ cut.id }}">
+  <section class="screen" aria-label="Playback">
+    <video controls playsinline preload="metadata" aria-label="{{ cut.title }}"></video>
+    <p class="readout">
+      <output data-position aria-live="off"></output>
+      <small data-rate></small>
+    </p>
+    <p data-media-error role="alert"></p>
+  </section>
+
+  <section class="review" aria-label="Review notes">
+    <h2>Notes <small data-count></small></h2>
+    <ol data-notes aria-label="Notes by frame"></ol>
+    <p data-list-message role="status">Loading notes…</p>
+    <form>
+      <output data-pin aria-live="polite">Start typing to pin a frame</output>
+      <textarea rows="3" aria-label="New note" placeholder="Leave a note…" required disabled></textarea>
+      <footer>
+        <p data-save-error role="alert"></p>
+        <button type="submit" disabled>Save note</button>
+      </footer>
+    </form>
+  </section>
+</os-player>
