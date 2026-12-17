@@ -24,17 +24,42 @@ services:
       - ./db/dev/seed.sql:/seed.sql:ro
     command: psql -h db -U offscript -d offscript -v ON_ERROR_STOP=1 -f /seed.sql
 
-  app:
+  media:
+    build: ./tools/dev_media
+    volumes:
+      - clips:/output
+
+  worker:
+    build: .
+    command: [".venv/bin/python", "-m", "dev.worker"]
     volumes:
       - ./dev:/srv/dev:ro
-    command: [".venv/bin/uvicorn", "dev.fixtures:app", "--host", "0.0.0.0", "--port", "8000"]
     depends_on:
+      seed:
+        condition: service_completed_successfully
+    restart: on-failure
+    environment:
+      PGHOST: db
+      PGDATABASE: offscript
+      PGUSER: offscript
+      PGPASSWORD: *password
+      OFFSCRIPT_JOB_SECONDS: ${OFFSCRIPT_JOB_SECONDS:-8}
+      OFFSCRIPT_FAIL_REQUEST: ${OFFSCRIPT_FAIL_REQUEST:-0}
+
+  app:
+    volumes:
+      - clips:/media:ro
+    depends_on:
+      media:
+        condition: service_completed_successfully
       seed:
         condition: service_completed_successfully
     environment:
       PGPASSWORD: *password
+      OFFSCRIPT_DEV_MEDIA: "1"
     ports:
       - "127.0.0.1:${OFFSCRIPT_PORT:-8000}:8000"
 
 volumes:
   devdata:
+  clips:

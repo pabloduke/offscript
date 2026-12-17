@@ -8,9 +8,9 @@ from fastapi.testclient import TestClient
 
 from app.catalog import connect
 from app.contracts import Dispatch, Draft
+from app.cuts import PostgresNotes
 from app.dispatch import PostgresDispatch
 from app.main import create_app
-from dev.fixtures import FixtureNotes
 
 QUEUE = "/api/v1/cuts/1/revision-requests"
 
@@ -218,7 +218,7 @@ def test_concurrent_replay_and_restart(client):
     assert first == replay
     drain(PostgresDispatch())
     later = note(client, "later")
-    with TestClient(create_app(notes=FixtureNotes())) as restarted:
+    with TestClient(create_app(notes=PostgresNotes())) as restarted:
         assert submit(restarted, "x") == first
         assert counts() == {"requests": 1, "snapshots": 1, "jobs": 1}
         assert PostgresDispatch().claim() is None

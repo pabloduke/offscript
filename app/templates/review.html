@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}{{ cut.title }}{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="/static/player/player.css">
+  <script defer src="/static/player/player.js"></script>
+  <script defer src="/static/review.js"></script>
+{% endblock %}
+{% block nav %}<a href="/">All cuts</a>{% endblock %}
+{% block content %}
+  <div class="toolbar">
+    <h1>{{ cut.title }}</h1>
+    {% if jobs and jobs[0].chain_id != cut.id %}
+    <a href="/cuts/{{ jobs[0].chain_id }}">View original</a>
+    {% endif %}
+  </div>
+  {% include 'player/player.html' %}
+  <section class="queue" data-queue data-cut="{{ cut.id }}" aria-label="Revision queue">
+    <div class="toolbar">
+      <div>
+        <h2>Revision queue</h2>
+        <p>Submit all new open notes on this cut. Submitted notes stay open.</p>
+      </div>
+      <div class="actions">
+        <button data-cancel-all>Cancel all</button>
+        <button data-submit>Submit notes</button>
+      </div>
+    </div>
+    <p data-notice role="status"></p>
+    <p data-offline role="alert" hidden>Queue unavailable. Reconnecting…</p>
+    <div id="jobs" hx-get="/cuts/{{ cut.id }}/queue" hx-trigger="every 1s, refresh" hx-sync="this:replace">
+      {% include 'queue.html' %}
+    </div>
+  </section>
+{% endblock %}
