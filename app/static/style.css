@@ -34,7 +34,7 @@ button {
 button:disabled { opacity: .5; cursor: default; }
 button:enabled:hover, button:focus-visible { color: var(--lime); border-color: currentColor; }
 #cuts, .jobs { list-style: none; padding: 0; margin: 0; }
-#cuts { display: grid; gap: 2rem 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(26rem,100%),1fr)); }
+#cuts { display: grid; gap: 2rem 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(22rem,100%),1fr)); }
 #cuts video { display: block; width: 100%; aspect-ratio: 16/9; background: #1b1c20; border-radius: .85rem; }
 #cuts a { color: inherit; display: block; }
 #cuts a:hover { text-decoration: none; color: var(--lime); }
@@ -58,4 +58,27 @@ button:enabled:hover, button:focus-visible { color: var(--lime); border-color: c
 @media (max-width: 760px) {
   .jobs [data-status] { grid-template-columns: 3rem 1fr; }
   .jobs span:nth-child(n+3), .outcome { grid-column: 1 / -1; justify-content: flex-start; }
+}
+
+.flag, .feature small { color: var(--lime); font: 600 .78rem/1.5 system-ui; text-transform: uppercase; letter-spacing: .1em; }
+.feature { display: block; margin: 2rem 0; padding: clamp(1.25rem,4vw,3rem); border-radius: 1rem; background: linear-gradient(115deg,#273e36,#1e2823); }
+.feature b { display: block; font: 2.2rem/1.2 Georgia,serif; margin: .65rem 0 1.5rem; color: #fff; }
+.version { display: flex; align-items: baseline; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--line); }
+.version b, .version small { white-space: nowrap; }
+.version span { color: #eee; overflow-wrap: anywhere; flex: 1; }
+.reader { max-width: 46rem; margin: 3rem auto; line-height: 1.7; overflow-wrap: anywhere; }
+.reader section, .observations article { border-top: 1px solid var(--line); padding: 1.25rem 0; }
+.reader section small, .shot small { color: var(--lime); display: block; margin-bottom: .6rem; }
+.dialogue { display: block; white-space: pre-line; margin: 1rem 8% 0; color: #d2d7dc; font-family: monospace; }
+.reading { display: grid; grid-template-columns: minmax(0,2.2fr) minmax(18rem,1fr); gap: 1.25rem; overflow-wrap: anywhere; }
+.reading label, .observations small, .notice, .reading > div > small, #cuts small { color: var(--muted); font-size: .875rem; }
+.shots, .observations { max-height: 21rem; overflow: auto; position: relative; }
+.observations { margin-top: .75rem; max-height: 18rem; }
+.observations button { font-size: .84rem; color: var(--lime); }
+.shot { display: block; border: 0; border-radius: .5rem; width: 100%; padding: 1rem; text-align: left; overflow-wrap: anywhere; }
+.shot[aria-current] { background: #26322b; box-shadow: inset 3px 0 var(--lime); }
+@media (max-width: 760px) {
+  .reading { display: block; }
+  .version { display: grid; gap: .25rem; }
+  .feature b { font-size: 1.7rem; }
 }

@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+config=${OFFSCRIPT_PILOT_ENV:-"$HOME/offscript-data/config/pilot.env"}
+export PILOT_UID=$(id -u) PILOT_GID=$(id -g)
+stack() {
+  docker compose --env-file "$config" -p offscript-pilot -f compose.yaml -f compose.pilot.yaml "$@"
+}
+case "${1:-}" in
+  import-legacy)
+    shift
+    [[ ${1:-} == --source && -d ${2:-} && -f $2/library.sqlite ]] || {
+      echo "Expected --source /absolute/path/to/legacy/data" >&2; exit 2;
+    }
+    source_dir=$(realpath "$2")
+    shift 2
+    stack run --rm -T -v "$source_dir:/legacy:ro" importer import-legacy --source /legacy "$@"
+    ;;
+  verify-import) stack run --rm -T importer verify-import ;;
+  *) stack "$@" ;;
+esac

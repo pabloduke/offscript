@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}{{ episode.title }}{% endblock %}
+{% block nav %}<a href="/">All cuts</a>{% endblock %}
+{% block content %}
+  <p class="flag">{{ episode.series or "Standalone" }}</p>
+  <h1>{{ episode.title }}</h1>
+  <div class="toolbar"><h2>Video cuts</h2></div>
+  <ol id="cuts">
+    {% for cut in episode.cuts %}
+    <li><a href="/cuts/{{ cut.id }}">
+      <video muted playsinline preload="metadata" src="/api/v1/cuts/{{ cut.id }}/media#t={{ [5, cut.total_frames * cut.fps_den / cut.fps_num / 4] | min }}" aria-hidden="true"></video>
+      <strong>{{ cut.title }}</strong>
+      <small>{% if cut.source_cut_id and pilot %}Simulated · {% endif %}Script {{ cut.rev or "unlinked" }} · {{ (cut.total_frames * cut.fps_den / cut.fps_num) | round(1) }} s</small>
+    </a></li>
+    {% endfor %}
+  </ol>
+  <div class="toolbar"><h2>Screenplay history</h2></div>
+  {% for v in episode.versions %}
+    <a class="version" href="/scripts/{{ v.script_id }}/revisions/{{ v.rev }}">
+      <b>Revision {{ v.rev }}</b><span>{{ v.summary }}</span><small>{{ v.count }} shots ↗</small>
+    </a>
+  {% endfor %}
+{% endblock %}
