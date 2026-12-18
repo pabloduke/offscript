@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Revision {{ script.rev }} · {{ script.title }}{% endblock %}
+{% block nav %}<a href="/episodes/{{ script.episode_id }}">← Episode</a>{% endblock %}
+{% block content %}
+<article class="reader">
+  <p class="flag">Screenplay · Revision {{ script.rev }}</p>
+  <h1>{{ script.title }}</h1>
+  <p>{{ script.summary }}</p>
+  {% if script.source.kind == 'comment' %}<blockquote>{{ script.source.body }}</blockquote>{% endif %}
+  {% for shot in script.shots %}
+    <section><small>{{ loop.index }} / {{ script.shots|length }}</small>
+    <h2>{{ shot.scene }}</h2><p>{{ shot.action }}</p>
+    {% if shot.dialogue %}<p class="dialogue">{{ shot.dialogue }}</p>{% endif %}</section>
+  {% endfor %}
+</article>
+{% endblock %}

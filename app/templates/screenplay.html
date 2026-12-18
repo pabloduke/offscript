@@ -1,0 +1,33 @@
+<section class="reading">
+  <div>
+    <div class="toolbar">
+      <h2>Screenplay</h2>
+      {% if screenplay.rev %}<a href="/scripts/{{ screenplay.script_id }}/revisions/{{ screenplay.rev }}">Revision {{ screenplay.rev }} ↗</a>{% endif %}
+      <label><input type="checkbox" id="follow" checked> Follow video</label>
+    </div>
+    <div class="shots">
+      {% for r in screenplay.ranges %}
+      <button class="shot" data-seek="{{ r.start }}" data-end="{{ r.end }}">
+        <small>{{ '%02d:%02d' | format(r.start//60, r.start%60) }} · {{ r.shot.scene }}</small>
+        {{ r.shot.action }}
+        {% if r.shot.dialogue %}<span class="dialogue">{{ r.shot.dialogue }}</span>{% endif %}
+      </button>
+      {% endfor %}
+    </div>
+  </div>
+  <div>
+    <div class="toolbar"><h2>Previous feedback</h2></div>
+    <small>Read only · Excluded from submissions</small>
+    <div class="observations">
+      {% for item in history %}
+      <article>
+        {% if item.seconds is not none %}
+        <button data-seek="{{ item.seconds }}">{{ item.seconds }} s · Frame {{ item.at_frame }}</button>
+        {% else %}<small>Whole cut</small>{% endif %}
+        <p>{{ item.body }}</p>
+        {% if item.processing %}<small>{{ item.processing.status|capitalize }}{% if item.processing.rev %} · Revision {{ item.processing.rev }}{% endif %}</small>{% endif %}
+      </article>
+      {% else %}<p>No previous comments on this cut.</p>{% endfor %}
+    </div>
+  </div>
+</section>

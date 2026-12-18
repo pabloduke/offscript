@@ -9,7 +9,7 @@
   {% block head %}{% endblock %}
 </head>
 <body>
-  <header class="mast"><a href="/" class="brand">Off Script</a>{% block nav %}{% endblock %}</header>
+  <header class="mast"><a href="/" class="brand">Off Script</a>{% if pilot %}<span class="flag">Test library · Simulated revisions</span>{% endif %}{% block nav %}{% endblock %}</header>
   <main>{% block content %}{% endblock %}</main>
 </body>
 </html>

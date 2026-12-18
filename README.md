@@ -1,5 +1,8 @@
 # Off Script
 
+For a private copy of an existing episode, follow the [local pilot guide](PILOT.md).
+The following instructions run the synthetic development environment.
+
 Review two short videos, pin notes to exact frames, and follow revisions as
 they move through a queue. With Docker and Compose v2 or newer running, start
 the development stack from the repository root.
@@ -123,8 +126,8 @@ docker compose exec db psql -U offscript -c "SELECT version, installed_on, succe
 docker compose logs flyway
 ```
 
-Reload the page. Expect the revised title and one successful entry each for V1
-and V2. Ordinary `down` removes containers and the network while retaining data.
+Reload the page. Expect the revised title and one successful entry each for V1,
+V2 and V3. Ordinary `down` removes containers and the network while retaining data.
 
 ## Reset development explicitly
 

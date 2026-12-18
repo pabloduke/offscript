@@ -1,0 +1,47 @@
+name: offscript-pilot
+x-database: &database
+  PGHOST: db
+  PGDATABASE: offscript
+  PGUSER: offscript
+  PGPASSWORD: ${POSTGRES_PASSWORD:?Set the pilot database password}
+services:
+  db:
+    restart: unless-stopped
+  app:
+    restart: unless-stopped
+    environment:
+      OFFSCRIPT_PILOT: "1"
+      OFFSCRIPT_ASSETS: /media
+    volumes:
+      - ${PILOT_ROOT:?Set an absolute pilot root}/assets:/media:ro
+    user: &owner "${PILOT_UID:?Set UID}:${PILOT_GID:?Set GID}"
+    ports:
+      - "0.0.0.0:${PILOT_PORT:-8788}:8000"
+  worker:
+    build: .
+    command: [".venv/bin/python", "-m", "dev.worker"]
+    volumes:
+      - ./dev:/srv/dev:ro
+    depends_on:
+      flyway:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    environment:
+      <<: *database
+      OFFSCRIPT_JOB_SECONDS: ${PILOT_SECONDS:-8}
+      OFFSCRIPT_FAIL_REQUEST: ${PILOT_FAIL_REQUEST:-0}
+  importer:
+    profiles: [tools]
+    build:
+      context: .
+      target: importer
+    user: *owner
+    environment:
+      <<: *database
+      OFFSCRIPT_ASSETS: /media
+    volumes:
+      - ${PILOT_ROOT}/assets:/media
+      - ${PILOT_ROOT}/reports:/reports
+    depends_on:
+      flyway:
+        condition: service_completed_successfully

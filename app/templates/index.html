@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% block content %}
+  {% for episode in episodes %}<a class="feature" href="/episodes/{{ episode.id }}"><small>{{ episode.series or "Standalone" }}</small><b>{{ episode.title }}</b>Explore cuts and screenplay history ↗</a>{% endfor %}
   <div class="toolbar">
     <h1>Cuts</h1>
     <button hx-get="/" hx-select="#cuts" hx-target="#cuts" hx-swap="outerHTML">Refresh</button>
@@ -8,7 +9,7 @@
     {% for cut in cuts %}
     <li>
       <a href="/cuts/{{ cut.id }}">
-        <video muted playsinline preload="metadata" src="{{ cut.media_url }}#t=0.1" aria-hidden="true"></video>
+        <video muted playsinline preload="metadata" src="{{ cut.media_url }}#t={{ [5, cut.total_frames * cut.fps_den / cut.fps_num / 4] | min }}" aria-hidden="true"></video>
         <strong><span>#{{ cut.id }}</span>{{ cut.title }}</strong>
       </a>
     </li>

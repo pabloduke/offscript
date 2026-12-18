@@ -4,16 +4,20 @@
   <link rel="stylesheet" href="/static/player/player.css">
   <script defer src="/static/player/player.js"></script>
   <script defer src="/static/review.js"></script>
+  {% if screenplay %}<script defer src="/static/screenplay.js"></script>{% endif %}
 {% endblock %}
 {% block nav %}<a href="/">All cuts</a>{% endblock %}
 {% block content %}
   <div class="toolbar">
     <h1>{{ cut.title }}</h1>
+    {% if screenplay %}<a href="/episodes/{{ screenplay.episode_id }}">Episode &amp; history ↗</a>{% endif %}
     {% if jobs and jobs[0].chain_id != cut.id %}
     <a href="/cuts/{{ jobs[0].chain_id }}">View original</a>
     {% endif %}
   </div>
+  {% if pilot %}<p class="notice">Disposable pilot · {% if screenplay and screenplay.source_cut_id %}This simulated draft plays the original footage.{% else %}Saving a note pins the frame. Submit notes to simulate a draft.{% endif %}</p>{% endif %}
   {% include 'player/player.html' %}
+  {% if screenplay %}{% include "screenplay.html" %}{% endif %}
   <section class="queue" data-queue data-cut="{{ cut.id }}" aria-label="Revision queue">
     <div class="toolbar">
       <div>

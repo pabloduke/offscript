@@ -9,6 +9,12 @@
   const storageKey = "submission:" + base;
   let busy = false;
 
+  // Plain HTTP on a LAN provides getRandomValues but may omit randomUUID.
+  function submissionKey() {
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    return Array.from(bytes, n => n.toString(16).padStart(2, "0")).join("");
+  }
+
   function controls() {
     if (!busy) submit.textContent = sessionStorage.getItem(storageKey) ? "Retry submission" : "Submit notes";
     cancelAll.disabled = busy || !jobs.querySelector('[data-status="queued"], [data-status="running"]');
@@ -39,7 +45,7 @@
     let url = base;
     if (button === submit) {
       // A lost response may already have committed. Keep its key through reloads.
-      const key = sessionStorage.getItem(storageKey) || crypto.randomUUID();
+      const key = sessionStorage.getItem(storageKey) || submissionKey();
       sessionStorage.setItem(storageKey, key);
       headers["Idempotency-Key"] = key;
     } else if (button === cancelAll) {

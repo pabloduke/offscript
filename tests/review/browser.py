@@ -29,6 +29,7 @@ def add(page: Page, body: str) -> None:
 
 
 def playback(page: Page) -> None:
+    page.bring_to_front()
     video = page.locator("video")
     page.wait_for_function("document.querySelector('video').readyState >= 1")
     video.evaluate("v => { v.currentTime = 73 }")
@@ -36,11 +37,19 @@ def playback(page: Page) -> None:
     field = page.get_by_role("textbox", name="New note")
     field.fill("Tighten")
     expect(page.locator("[data-pin]")).to_have_attribute("data-frame", "2190")
-    video.evaluate("v => { v.playbackRate = 4; return v.play() }")
+    # Stop within the page so slow test drivers cannot overshoot the target.
+    video.evaluate("""v => {
+      v.playbackRate = 1;
+      function watch() {
+        if (v.currentTime < 80) requestAnimationFrame(watch);
+        else v.pause();
+      }
+      requestAnimationFrame(watch);
+      return v.play();
+    }""")
     field.press("End")
     field.press_sequentially(" this pause.")
-    page.wait_for_function("document.querySelector('video').currentTime >= 80")
-    video.evaluate("v => v.pause()")
+    page.wait_for_function("document.querySelector('video').paused")
     assert int(video.evaluate("v => v.currentTime")) == 80
     with page.expect_response(
         lambda r: r.url.endswith("/notes") and r.request.method == "POST"
